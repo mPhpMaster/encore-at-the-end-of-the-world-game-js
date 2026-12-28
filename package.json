@@ -8,6 +8,6 @@
   },
   "devDependencies": {
     "prettier": "^3.10.1",
-    "terser": "^5.51.2"
+    "terser": "^5.51.3"
   }
 }
