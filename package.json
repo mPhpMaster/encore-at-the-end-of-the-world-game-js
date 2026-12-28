@@ -1,0 +1,13 @@
+{
+  "name": "encore-at-the-end-of-the-world",
+  "version": "1.1.1",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "terser": "^5.51.2"
+  }
+}
