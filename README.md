@@ -4,6 +4,7 @@ Current release candidate: 29 December 2026. The local build is ready for platfo
 
 ## Platform links
 
+- [Play Encore on Vercel](https://encore-at-the-end-of-the-world-game.vercel.app)
 - [Play Encore on itch.io](https://mphpmaster.itch.io/encore-at-the-end-of-the-world)
 - [CrazyGames developer portal](https://developer.crazygames.com/) — the public game page is currently unavailable.
 
