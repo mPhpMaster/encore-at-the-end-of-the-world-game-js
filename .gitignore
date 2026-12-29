@@ -2,3 +2,6 @@ node_modules/
 dist/
 .shots/
 encore-at-the-end-of-the-world-game-js/
+.vercel/
+.env*
+!.env.example

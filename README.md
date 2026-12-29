@@ -37,3 +37,9 @@ node tools/serve.mjs dist/crazygames 8080
 ```
 
 Preview http://127.0.0.1:8080/. Final physical Android and emulated tests are documented in review/2026-12-29-android; iOS and platform previews still pending. Use actual player testing to measure engagement, not synthetic QA data.
+
+## Discord Activity identity
+
+The Discord-only build shows the authenticated player's display name and username using the Embedded App SDK and the `identify` OAuth scope. Normal browser games never request Discord access. The game remains playable as a guest if authorization is denied or configuration is missing.
+
+Configure `DISCORD_CLIENT_SECRET` in the Vercel project environment (Production and Preview as appropriate), using the application's OAuth2 client secret from the Discord Developer Portal. Never commit it or place it in a client-side variable. Redeploy afterwards. The existing root Activity URL mapping forwards `/.proxy/api/discord-token` to the server-side endpoint. Vercel builds the Discord output with `node tools/build.mjs --discord-only`.

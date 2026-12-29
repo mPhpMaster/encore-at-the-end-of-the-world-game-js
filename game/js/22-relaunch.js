@@ -110,6 +110,17 @@ function drawShop(){
 }
 let dailyCacheT=-1,dailyCache=null,dailyCacheDay=-1;
 function cachedDailyTour(){const day=todayN();if(dailyCacheT<0||G.t-dailyCacheT>5||dailyCacheDay!==day){dailyCache=loadTour("daily");dailyCacheT=G.t;dailyCacheDay=day;}return dailyCache;}
+// The Discord bridge supplies the current authenticated user, never a saved or guessed identity.
+function drawDiscordPlayer(x,y,max){
+  const data=document.documentElement.dataset;
+  if(!data.discordIdentity)return;
+  const name=data.discordUser?("PLAYER · "+data.discordUser):data.discordIdentity==="loading"?"Discord · connecting…":"Discord · guest";
+  ctx.font="12px "+FONT;
+  let label=name;
+  while(label.length>4&&ctx.measureText(label+"…").width>max)label=label.slice(0,-1);
+  if(label!==name)label+="…";
+  fitT(label,x,y,12,TEAL,max);
+}
 function drawTitle(){
   G.help=G.help||0;dim2(1);
   if(!PLAT.ready){fitT("ENCORE",VW/2,VH*.42,Math.min(72,VW/7),PINK,VW-30);T("TUNING UP…",VW/2,VH*.52,16,INK,"center");return;}
@@ -121,6 +132,7 @@ function drawTitle(){
     titleLogo(lx,VH*.30,Math.min(.40,lw/850,VH/470));
     fitT("MOVE. BUILD YOUR BEAT. SURVIVE.",lx,VH*.55,14,INK,lw-10);
     fitT("Your instruments attack automatically.",lx,VH*.66,11,DGREY,lw-10);
+    drawDiscordPlayer(lx,VH*.80,lw-10);
     const play=()=>{initAudio();tour?continueTour():newRun();};
     let y=12;menuButton(x,y,rw,h,tour?"CONTINUE · "+(tour.phase==="play"?VENUES[tour.R.vi].n:VENUES[tour.map.to].n):newcomer?"PLAY FIRST ENCORE":"START NEW TOUR",play,true);y+=step;
     if(!newcomer){menuButton(x,y,rw,h,daily?"CONTINUE DAILY SETLIST":META.dailyCompleted===def.day?"DAILY SETLIST ✓":"DAILY SETLIST",()=>{initAudio();daily?continueTour("daily"):newRun("daily");});y+=step;}
@@ -129,8 +141,13 @@ function drawTitle(){
     if(tour&&!newcomer)menuButton(x,y,rw,h,G.newArm?"CONFIRM NEW TOUR":"NEW TOUR",()=>{if(G.newArm){G.newArm=false;newRun();}else G.newArm=true;});
     if(kp("Enter")||kp("Space"))play();return;
   }
-  const logoS=Math.min(VH<460?.40:.75,VW/850,VH/560);titleLogo(VW/2,VH<460?47:Math.max(52,VH*.16),logoS);
   const w=Math.min(430,VW-36),x=(VW-w)/2,y=Math.max(96,VH*.25);
+  const discordIdentity=!!document.documentElement.dataset.discordIdentity;
+  const logoY=VH<460?47:Math.max(52,VH*.16);
+  // Reserve room above the logo for the player and below its subtitle for the instructions.
+  const logoS=Math.max(.12,Math.min(VH<460?.40:.75,VW/850,VH/560,(y-logoY-25)/52,(logoY-(discordIdentity?23:6))/108));
+  titleLogo(VW/2,logoY,logoS);
+  if(discordIdentity)drawDiscordPlayer(VW/2,16,tour&&VH<=440?Math.max(100,VW-240):VW-28);
   fitT("MOVE. BUILD YOUR BEAT. SURVIVE.",VW/2,y,Math.min(17,VW/28),INK,VW-30);
   fitT("Your instruments attack automatically.",VW/2,y+19,12,DGREY,VW-30);
   let yy=y+32,h=46;
@@ -145,7 +162,7 @@ function drawTitle(){
   menuButton(VW/2+bw/2+8,by,bw,44,"PERKS · "+META.fame,()=>{G.help=3;});
   if(tour&&!newcomer&&VH>440)menuButton(x,VH-64,w,40,G.newArm?"CONFIRM NEW TOUR (LOSE CHECKPOINT)":"NEW TOUR",()=>{if(G.newArm){G.newArm=false;newRun();}else G.newArm=true;});
   else if(tour&&!newcomer&&VH<=440)menuButton(VW-112,6,100,42,G.newArm?"CONFIRM":"NEW TOUR",()=>{if(G.newArm){G.newArm=false;newRun();}else G.newArm=true;});
-  if(G.dailyT>0&&G.daily){G.dailyT-=G.dt;fitT("Daily bonus +"+G.daily.fame+" Fame",VW/2,16,12,TEAL,VW-20);}
+  if(G.dailyT>0&&G.daily){G.dailyT-=G.dt;fitT("Daily bonus +"+G.daily.fame+" Fame",VW/2,discordIdentity?VH-8:16,12,TEAL,VW-20);}
   if(kp("Enter")||kp("Space")){initAudio();tour?continueTour():newRun();}
 }
 function drawJournal(){

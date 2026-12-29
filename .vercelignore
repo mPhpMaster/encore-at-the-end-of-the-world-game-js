@@ -1,0 +1,11 @@
+node_modules
+dist
+publish
+review
+store
+src
+.shots
+.claude
+encore-at-the-end-of-the-world-game-js
+.env*
+.git
