@@ -37,9 +37,3 @@ node tools/serve.mjs dist/crazygames 8080
 ```
 
 Preview http://127.0.0.1:8080/. Final physical Android and emulated tests are documented in review/2026-12-29-android; iOS and platform previews still pending. Use actual player testing to measure engagement, not synthetic QA data.
-
-## License
-
-The game source code and its technical documentation are available under the [MIT License](LICENSE). Keep the copyright notice identifying Mohammed Al-Safadi (mPhpMaster) and the original repository URL with the license text in any copy or substantial portion of the code.
-
-The Encore name, logo, artwork, screenshots, and promotional media are reserved. Third-party components retain their own terms.

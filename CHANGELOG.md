@@ -1,9 +1,5 @@
 # Changelog
 
-## 1.1.2
-- Added the Discord Embedded App SDK and a dedicated Discord Activity build.
-- Deployed the Discord build to the existing Vercel game URL.
-
 ## 1.1.1 — 2026-12-29
 - Fixed actual Android Chrome visual viewport mismatch that hid bottom buttons.
 - Added compact landscape layouts for touch controls, HUD, title, pause, help and end summary at short heights.
