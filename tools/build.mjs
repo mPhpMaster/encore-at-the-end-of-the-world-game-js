@@ -5,9 +5,11 @@
 import fs from "fs";
 import path from "path";
 import { execFileSync } from "child_process";
+import { fileURLToPath } from "url";
+import { build } from "esbuild";
 import { minify } from "terser";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
+const root = fileURLToPath(new URL("../", import.meta.url));
 const game = path.join(root, "game");
 const out = path.join(root, "dist", "crazygames");
 fs.rmSync(path.join(root, "dist"), { recursive: true, force: true });
@@ -38,7 +40,7 @@ if (!outHtml.includes("crazygames-sdk-v3.js")) throw new Error("SDK script tag m
 
 // zip (index.html at the root)
 const zip = path.join(root, "dist", "encore-crazygames.zip");
-execFileSync("powershell", ["-NoProfile", "-Command", `Compress-Archive -Path '${out}\\*' -DestinationPath '${zip}' -Force`], { stdio: "inherit" });
+execFileSync("tar", ["-a", "-cf", zip, "-C", out, "index.html"], { stdio: "inherit" });
 
 const kb = (f) => (fs.statSync(f).size / 1024).toFixed(1) + " KB";
 console.log(`built ${files.length} scripts -> ${path.relative(root, path.join(out, "index.html"))} (${kb(path.join(out, "index.html"))}), zip ${kb(zip)}`);
@@ -50,5 +52,18 @@ const itchHtml = outHtml.replace(/<script[^>]*src="https:\/\/sdk\.crazygames\.co
 if (itchHtml.includes("crazygames-sdk")) throw new Error("itch build still references the CrazyGames SDK");
 fs.writeFileSync(path.join(itchDir, "index.html"), itchHtml);
 const itchZip = path.join(root, "dist", "encore-itch.zip");
-execFileSync("powershell", ["-NoProfile", "-Command", `Compress-Archive -Path '${itchDir}\\*' -DestinationPath '${itchZip}' -Force`], { stdio: "inherit" });
+execFileSync("tar", ["-a", "-cf", itchZip, "-C", itchDir, "index.html"], { stdio: "inherit" });
 console.log(`itch.io build -> dist/itch/index.html (${kb(path.join(itchDir, "index.html"))}), zip ${kb(itchZip)}`);
+
+const discordDir = path.join(root, "dist", "discord");
+fs.mkdirSync(discordDir, { recursive: true });
+await build({
+  entryPoints: [path.join(game, "discord.mjs")],
+  outfile: path.join(discordDir, "discord.js"),
+  bundle: true,
+  format: "esm",
+  target: "es2020",
+  minify: true,
+});
+const discordHtml = itchHtml.replace("</head>", '  <script type="module" src="./discord.js"></script>\n</head>');
+fs.writeFileSync(path.join(discordDir, "index.html"), discordHtml);
